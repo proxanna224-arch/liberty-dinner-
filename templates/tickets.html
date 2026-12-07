@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="ticket-page">
+<div class="print-actions"><button class="btn btn-primary" onclick="window.print()">Imprimir / Guardar PDF</button><a class="btn btn-light" href="{{url_for('admin_panel')}}">Volver a ventas</a></div>
+<div class="tickets">
+<section class="receipt">
+<h2>★ LIBERTY DINER ★</h2><h3>Ticket del Cliente</h3><p>{{order.folio}}</p>
+<p>{{order.created_at}}</p><hr>
+{% for i in items %}<div class="receipt-line"><span>{{i.quantity}} × {{i.product_name}}</span><span>${{ "%.2f"|format(i.unit_price*i.quantity)}}</span></div>{% if i.notes %}<small>↳ {{i.notes}}</small>{% endif %}{% endfor %}
+<hr><div class="receipt-line total"><b>TOTAL</b><b>${{ "%.2f"|format(order.total)}}</b></div>
+<p>Forma de pago: <b>{{order.payment}}</b></p><p>¡Gracias por visitarnos!</p>
+</section>
+<section class="receipt supervisor">
+<h2>★ LIBERTY DINER ★</h2><h3>Ticket del Supervisor</h3><p>Folio: <b>{{order.folio}}</b></p><p>{{order.created_at}}</p><hr>
+{% for i in items %}<div class="receipt-line"><span>{{i.quantity}} × {{i.product_name}}</span><span>${{ "%.2f"|format(i.unit_price*i.quantity)}}</span></div>{% if i.notes %}<small>↳ {{i.notes}}</small>{% endif %}{% endfor %}
+<hr><div class="receipt-line total"><b>TOTAL</b><b>${{ "%.2f"|format(order.total)}}</b></div>
+<p>Pago registrado: <b>{{order.payment}}</b></p><p>Estado inicial: <b>{{order.status}}</b></p>
+</section>
+</div>
+</div>
+{% endblock %}

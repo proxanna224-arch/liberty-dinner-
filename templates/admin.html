@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">TABLETA 1 · ADMINISTRADOR</span><h1>Registrar orden</h1>
+  <p class="muted">Cobra, imprime tickets y entrega pedidos cuando cocina los marque como listos.</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('history') }}">Ver historial</a>
+</div>
+
+<div class="grid-admin">
+<section class="card">
+  <h2>Catálogo</h2>
+  <div class="product-grid">
+  {% for p in products %}
+    <button class="product" data-id="{{p.id}}" data-name="{{p.name}}" data-price="{{p.price}}">
+      <span class="product-cat">{{p.category}}</span>
+      <strong>{{p.name}}</strong>
+      <span>${{ "%.2f"|format(p.price) }}</span>
+      <small>{{p.description}}</small>
+    </button>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="card order-card">
+  <h2>Orden actual</h2>
+  <div id="cart" class="cart"></div>
+  <div class="total"><span>Total</span><strong id="total">$0.00</strong></div>
+  <form action="{{ url_for('create_order') }}" method="post" id="order-form">
+    <input type="hidden" name="items_json" id="items_json">
+    <label>Forma de pago
+      <select name="payment" required>
+        <option value="">Seleccionar...</option>
+        <option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option>
+      </select>
+    </label>
+    <label>Notas generales
+      <textarea name="order_notes" maxlength="300" placeholder="Ej. sin cebolla, mesa 4..."></textarea>
+    </label>
+    <button class="btn btn-primary wide" id="submit-order" disabled>Confirmar y cobrar</button>
+  </form>
+</section>
+</div>
+
+<section class="card">
+  <div class="section-head"><h2>Órdenes recientes</h2><span class="muted">Actualiza la página para consultar nuevos estados.</span></div>
+  <div class="table-wrap">
+  <table><thead><tr><th>Folio</th><th>Fecha</th><th>Total</th><th>Pago</th><th>Estado</th><th>Acción</th></tr></thead>
+  <tbody>
+  {% for o in recent %}
+    <tr><td><b>{{o.folio}}</b></td><td>{{o.created_at}}</td><td>${{ "%.2f"|format(o.total)}}</td>
+    <td>{{o.payment}}</td><td><span class="status {{o.status|replace(' ','-')|lower}}">{{o.status}}</span></td>
+    <td>{% if o.status == "Lista" %}<form method="post" action="{{url_for('deliver_order',order_id=o.id)}}"><button class="btn btn-small btn-success">Entregar</button></form>
+    {% else %}—{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6">Sin órdenes registradas.</td></tr>{% endfor %}
+  </tbody></table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const cart = new Map();
+const money = n => "$" + Number(n).toFixed(2);
+function renderCart(){
+  const el=document.getElementById("cart"); el.innerHTML="";
+  let total=0;
+  for(const [id,item] of cart){
+    total += item.price*item.quantity;
+    const row=document.createElement("div"); row.className="cart-row";
+    row.innerHTML=`<div><b>${item.name}</b><div class="muted">${money(item.price)} c/u</div></div>
+      <div class="qty"><button type="button" onclick="changeQty(${id},-1)">−</button><span>${item.quantity}</span><button type="button" onclick="changeQty(${id},1)">+</button></div>
+      <strong>${money(item.price*item.quantity)}</strong>
+      <button type="button" class="remove" onclick="removeItem(${id})">×</button>`;
+    el.appendChild(row);
+  }
+  document.getElementById("total").textContent=money(total);
+  document.getElementById("submit-order").disabled=cart.size===0;
+  document.getElementById("items_json").value=JSON.stringify([...cart.values()]);
+}
+function add(id,name,price){ if(!cart.has(id)) cart.set(id,{product_id:id,name,price:Number(price),quantity:1,notes:""}); else cart.get(id).quantity++; renderCart(); }
+function changeQty(id,d){let x=cart.get(id); x.quantity=Math.max(1,Math.min(99,x.quantity+d)); renderCart();}
+function removeItem(id){cart.delete(id);renderCart();}
+document.querySelectorAll(".product").forEach(b=>b.addEventListener("click",()=>add(b.dataset.id,b.dataset.name,b.dataset.price)));
+renderCart();
+</script>
+{% endblock %}

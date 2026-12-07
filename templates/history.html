@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><span class="eyebrow">CONTROL Y TRAZABILIDAD</span><h1>Historial de ventas</h1><p class="muted">Consulta por día o periodo y conserva el registro de las operaciones.</p></div></div>
+<section class="card">
+<form class="filters">
+<label>Desde<input type="date" name="start" value="{{start}}"></label>
+<label>Hasta<input type="date" name="end" value="{{end}}"></label>
+<button class="btn btn-primary">Filtrar</button>
+<a class="btn btn-light" href="{{url_for('history')}}">Limpiar</a>
+</form>
+<div class="metrics"><div><span>Ventas filtradas</span><b>${{"%.2f"|format(total)}}</b></div><div><span>Órdenes</span><b>{{orders|length}}</b></div></div>
+</section>
+<section class="card"><h2>Ventas por día</h2><div class="table-wrap"><table><thead><tr><th>Día</th><th>Órdenes</th><th>Total</th></tr></thead><tbody>
+{% for d in by_day %}<tr><td>{{d.day}}</td><td>{{d.orders}}</td><td>${{"%.2f"|format(d.total)}}</td></tr>{% else %}<tr><td colspan="3">Sin datos.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="card"><h2>Detalle</h2><div class="table-wrap"><table><thead><tr><th>Folio</th><th>Fecha</th><th>Pago</th><th>Estado</th><th>Total</th></tr></thead><tbody>
+{% for o in orders %}<tr><td>{{o.folio}}</td><td>{{o.created_at}}</td><td>{{o.payment}}</td><td>{{o.status}}</td><td>${{"%.2f"|format(o.total)}}</td></tr>{% else %}<tr><td colspan="5">Sin órdenes.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

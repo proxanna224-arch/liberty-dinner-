@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+<div><span class="eyebrow">TABLETA 2 · COCINA / PARRILLA</span><h1>Cola de preparación</h1>
+<p class="muted">Las órdenes confirmadas aparecen aquí. El administrador recibe el estado actualizado.</p></div>
+<button class="btn btn-secondary" onclick="location.reload()">Actualizar</button>
+</div>
+<div class="kitchen-grid">
+{% for o in orders %}
+<article class="ticket-card">
+  <div class="ticket-top"><span class="status {{o.status|replace(' ','-')|lower}}">{{o.status}}</span><b>{{o.folio}}</b></div>
+  <div class="muted">{{o.created_at}} · {{o.payment}}</div>
+  <hr>
+  <div class="items">
+  {% for i in [] %}{% endfor %}
+  <div class="load-items" data-order="{{o.id}}">Cargando detalle…</div>
+  </div>
+  {% if o.notes %}<div class="note"><b>Nota:</b> {{o.notes}}</div>{% endif %}
+  <div class="ticket-actions">
+    {% if o.status == "Pendiente" %}
+      <form method="post" action="{{url_for('start_order',order_id=o.id)}}"><button class="btn btn-primary wide">Iniciar preparación</button></form>
+    {% elif o.status == "En preparación" %}
+      <form method="post" action="{{url_for('complete_order',order_id=o.id)}}"><button class="btn btn-success wide">Marcar como terminada</button></form>
+    {% endif %}
+  </div>
+</article>
+{% else %}
+<div class="empty card"><div class="logo-badge small">✓</div><h2>No hay órdenes pendientes</h2><p>La bandeja está al día.</p></div>
+{% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll(".load-items").forEach(async el=>{
+  const r=await fetch("/api/orders/"+el.dataset.order);
+  const data=await r.json();
+  el.innerHTML=data.items.map(i=>`<div class="kitem"><span>${i.quantity} × ${i.product_name}</span><small>${i.notes||""}</small></div>`).join("");
+});
+</script>
+{% endblock %}

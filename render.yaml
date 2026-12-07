@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: liberty-diner
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: liberty-diner-db
+          property: connectionString
+      - key: FLASK_DEBUG
+        value: "0"
+
+databases:
+  - name: liberty-diner-db
+    plan: free

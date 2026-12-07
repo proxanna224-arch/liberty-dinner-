@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="login-wrap">
+  <div class="login-card">
+    <div class="logo-badge">★</div>
+    <h1>LIBERTY DINER</h1>
+    <p class="muted">American burgers · Fast service · Good vibes</p>
+    <form method="post" class="stack">
+      <label>Usuario<input name="username" required autocomplete="username"></label>
+      <label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="btn btn-primary wide">Entrar</button>
+    </form>
+    <div class="demo">
+      <b>Accesos de demostración</b>
+      <div>Administrador: <code>admin / admin123</code></div>
+      <div>Cocina: <code>cocina / cocina123</code></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

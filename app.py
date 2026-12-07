@@ -145,7 +145,6 @@ def init_db():
     conn.commit()
     conn.close()
 
-# Inicializar tablas al arrancar (necesario para Gunicorn en Render)
 init_db()
 
 def now():

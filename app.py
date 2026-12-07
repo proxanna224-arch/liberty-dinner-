@@ -82,7 +82,6 @@ PRODUCTS = [
     ("drink", "Lemonade", "Bebida", 45, "Limonada de 355 ml."),
 ]
 
-
 def init_db():
     conn = db()
     postgres = conn.postgres
@@ -145,6 +144,9 @@ def init_db():
         )
     conn.commit()
     conn.close()
+
+# Inicializar tablas al arrancar (necesario para Gunicorn en Render)
+init_db()
 
 def now():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -251,14 +253,27 @@ def create_order():
             total += line_total
             clean.append((p, qty, str(item.get("notes", "")).strip()[:200]))
 
-        folio = "AM-%06d" % (conn.execute("SELECT COALESCE(MAX(id),0)+1 FROM orders").fetchone()[0])
-        cursor = conn.execute(
-            """INSERT INTO orders(folio,payment,total,status,notes,created_at,created_by)
-               VALUES(?,?,?,?,?,?,?)""",
-            (folio, payment, round(total, 2), "Pendiente",
-             request.form.get("order_notes", "").strip()[:300], now(), session["user_id"])
+        next_num = conn.execute("SELECT COALESCE(MAX(id),0)+1 AS next_id FROM orders").fetchone()["next_id"]
+        folio = "AM-%06d" % next_num
+        params = (
+            folio, payment, round(total, 2), "Pendiente",
+            request.form.get("order_notes", "").strip()[:300], now(), session["user_id"]
         )
-        order_id = cursor.lastrowid
+        if conn.postgres:
+            row = conn.execute(
+                """INSERT INTO orders(folio,payment,total,status,notes,created_at,created_by)
+                   VALUES(?,?,?,?,?,?,?) RETURNING id""",
+                params
+            ).fetchone()
+            order_id = row["id"]
+        else:
+            cursor = conn.execute(
+                """INSERT INTO orders(folio,payment,total,status,notes,created_at,created_by)
+                   VALUES(?,?,?,?,?,?,?)""",
+                params
+            )
+            order_id = cursor.lastrowid
+
         conn.executemany(
             """INSERT INTO order_items(order_id,product_id,product_name,unit_price,quantity,notes)
                VALUES(?,?,?,?,?,?)""",
